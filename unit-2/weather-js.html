@@ -1,0 +1,128 @@
+<!-- 
+The user will enter a location then click on the buttonwhich will trigger a js function
+to fetch data from open data api using the api key and location as query params.
+Then it will output a description of the current weather on the page
+-->
+
+<!-- 
+ The DOCTYPE tag is required for compatiablility with old pages.
+ If it's not there then the browser will use quirks mode which could render the page slightly differently
+ (WHATWG, 2025, section 13.1.1) 
+-->
+<!DOCTYPE html>
+
+<!--
+ The html element is the root element where all elements are contained in this.
+ The html tag itself can be ommitted but not in this case because there is a comment.
+ (WHATWG, 2025, section 13.1.2.4)
+ 
+ The xmlns attribute is the xml namespace attribute used for XHTML documents and can be ommitted in this standard html.
+ "In HTML, the xmlns attribute has absolutely no effect"
+ It's only used to make migrating from XML easier.
+ (WHATWG, 2025, section 3.2.6)
+-->
+<html xmlns="http://www.w3.org/1999/xhtml">
+
+<!--
+  The head element is a container for metadata. (WHATWG, 2025, section 4.2.1)
+-->
+<head>
+
+<!--
+  The meta element is used for metadata which cannot use the other meta elements such as title, base, link, style and script. (WHATWG, 2025, section 4.2.5)
+
+  The http-equiv attribute can represent HTTP headers sent by the server. The windows-1252 is the character set used. (WHATWG, 2025, section 4.2.5, section 4.2.5.3)
+  (WHATWG, 2025, section 4.2.5) 
+-->
+<meta http-equiv="content-type" content="text/html; charset=windows-1252">
+
+<!--
+  The title element is the title of the document. This is used in tab names, history and search results.
+  (WHATWG, 2025, section 4.2.2)
+-->
+<title>Weather API Fetch Test</title>
+</head>
+
+<!--
+  The body element is the main content that the browser renders. There must be only one per document.
+  (WHATWG, 2025, section 4.3.1)
+-->
+<body>
+
+  <!--
+    The div element is a generic container and has "no special meaning at all".
+    The spec recommends against using the div and should only be used as an "element of last resort" as alternatives are better for maintainability and accessibility.
+    (WHATWG, 2025, section 4.4.16)
+  -->
+  <div>
+
+    <!--
+      The input element with the type="text" represents a single line of text with no line breaks. (WHATWG, 2025, section 4.10.5.1.2)
+      The id attribute is a unique identifier for this element that can be referenced by css or js.
+    -->
+    <input type="text" id="weather-town">
+
+    <!--
+      The button element represents a clickable button. When clicked it triggers the searchWeather function.
+      Ideally the form element should be used because it has better accessibility.
+      (MDN Contributors, 2025)
+    -->
+    <button onclick="searchWeather()">Search</button>
+
+    <!--
+      br forces a line break (WHATWG, 2025, section 4.5.27)
+    -->
+    <br><br>
+
+    <!--
+      Plain text and span element. The span is a generic inline container
+    -->
+    The current weather is: <span id="results"></span>
+  </div>
+
+  <!--
+    The script elements embeds javascript code
+    (WHATWG, 2025, section 4.12)
+  -->
+  <script type="text/javascript">
+    // ⚠️ In the original there was an API key in plaintext here. I removed it.
+    // This constant stores the api key
+    const APIKey = '_'
+
+    // This is an asynchronous function that can await Promises
+    async function searchWeather() {
+
+      // Try catch handles any error from this code
+      try {
+
+        // Gets the value from the input text and saves it in town to be used in the fetch request below
+        const town = document.getElementById('weather-town').value;
+
+        // Sends fetch request to url, Uses a template literal and town and api key values are substituted into the string
+        const response = await fetch(`https://api.openweathermap.org/data/2.5/weather?q=${town}&appid=${APIKey}`);
+        
+        // 
+        const responseData = await response.json();
+        
+        // The api result includes an array of objects called weather. This will always take the first (0th) object.
+        const weather = responseData.weather[0]
+
+        // This inserts the weather result into the span. textContent is used here instead of innerHTML to avoid XSS attacks (MDN Contributors, 2025b)
+        // The weather.main text is an overall type of weather for example Clouds. The description in brackets is followed for example (broken clouds)
+        document.getElementById('results').textContent = `${weather.main} (${weather.description})`;
+      } catch (error) {
+        // Logs any errors from the try block above to the console.
+        console.error('Error fetching weather:', error);
+      }
+    }
+  </script>
+
+
+</body></html>
+
+<!--
+  References: 
+  MDN contributors (2025a) Forms and buttons in HTML. Available at: https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Structuring_content/HTML_forms (Accessed: 27 July 2025)
+  MDN contributors (2025b) Node: textContent property. Available at: https://developer.mozilla.org/en-US/docs/Web/API/Node/textContent (Accessed: 27 July 2025)
+  WHATWG (2025) HTML Standard. Available at: https://html.spec.whatwg.org/ (Accessed: 27 July 2025).
+-->

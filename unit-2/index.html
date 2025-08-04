@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    
+</body>
+<script>
+
+    function promptAndAlertNames() {
+        // Get names string from user
+        const namesInput = prompt('Enter three names seperated by a space')
+
+        // Adding basic error handling and to only work with strings or if the user clicks cancel
+        if (namesInput === null) {
+            console.error("Error getting input")
+            return;
+        }
+
+        // Seperate names by spaces and add each of them to an array
+        const names = [...namesInput.split(" ")]
+
+        // Could add this to ensure that only 3 names are entered
+        // if(names.length !== 3) {
+        //     console.log("Must be 3 names")
+        //     return;
+        // }
+
+        // Write each name to document
+        names.forEach(name => {
+            document.write(`Hello ${name}, there are the ${name.length} letters in your name<br>`)
+        });
+
+        // Alert box for each name on new line sorted
+        alert(`Here is the list of names in alphabetical order\n${names.sort().join("\n")}`)
+        
+        // Alert box for each name on new line sorted by reverse order
+        alert(`Here is the list of names in reverse alphabetical order\n${names.reverse().join("\n")}`)
+
+    }
+
+    promptAndAlertNames();
+    
+</script>
+</html>
